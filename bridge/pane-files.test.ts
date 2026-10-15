@@ -129,13 +129,13 @@ describe("pane project files", () => {
       expect(await (await paneFileResponse(root, "notes.md", { folders })).text()).toBe("# Root\n");
     });
 
-    test("is not guessed when more than one named folder holds it", async () => {
+    test("uses the newest named folder when more than one holds the name", async () => {
       const other = join(root, "code", "other");
       await mkdir(other, { recursive: true });
       expect((await paneFileResponse(root, "notes.md", { folders: async () => [repo, other] })).status).toBe(200);
       await writeFile(join(other, "notes.md"), "# Other\n");
-      const ambiguous = await paneFileResponse(root, "notes.md", { folders: async () => [repo, other] });
-      expect(ambiguous.status).toBe(404);
+      const newest = await paneFileResponse(root, "notes.md", { folders: async () => [other, repo] });
+      expect(await newest.text()).toBe("# Other\n");
     });
 
     test("never reaches past the pane's folder, by a named folder, traversal or a symlink", async () => {
